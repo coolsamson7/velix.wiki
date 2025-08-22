@@ -25,7 +25,7 @@ on ValidationException catch (e) {
 }
 ```
 
-## Specification
+### Specification
 
 All type classes derive from a class `AbstractType<T>` that offer the mentioned methods `isValid()` and `validate()` and the fluent methods:
 
@@ -85,7 +85,7 @@ Represented by `ListType`
 Any other non-literal types that include validation information are represented by `ObjectType`.
 This requires custom annotations and a code generators as explained in the next chapter!-
 
-## Validation
+### Validation
 
 As seen in the example, validation is either executed by a `isValid()` method or a `validate()`, which throws an exception in case of violations.
 
@@ -123,10 +123,13 @@ var money = Money(currency: "EUR", value: 10);
 var descriptor = TypeDescriptor.forType(Money);
 var value = descriptor.get(money, "value");
 ```
+The annotation `@Attribute` can optionally declare a type constraint by applying the same names as the implemented fluent methods.
+
+**Example**: `@Attribute(type: "greaterThan 0 lessThanEquals 10")`
 
 The generator is triggered with the command
 
-````
+```
 flutter pub run build_runner build --delete-conflicting-outputs
 ```
 
@@ -147,6 +150,71 @@ Will for example scan all artifacts starting the the entry point `main.dart` and
 Check the generates APIs for more information in the available methods.
 
 ## Mapping
+
+A general purpose mapping mechanism is implemented that follows a declarative model based approach based on the described meta-data.
+
+**Example**:
+
+```Dart
+var mapper = Mapper([
+        mapping<Money, Money>()
+            .map(all: matchingProperties()),
+
+        mapping<Product, Product>()
+            .map(from: "status", to: "status")
+            .map(from: "name", to: "name")
+            .map(from: "price", to: "price", deep: true),
+
+        mapping<Invoice, Invoice>()
+            .map(from: "date", to: "date")
+            .map(from: "products", to: "products", deep: true)
+      ]);
+
+var product = ...
+var result = mapper.map(product);
+```
+A mapper is able to map source objects based on specified `mappings` that in turn describe, what operations are required for a specific type.
+The operations are described with a chain of `map` calls, that describe the mappings on property level.
+
+There can be multiple `mapping`'s, as soon as we add a `deep` qualifier for a specific property.
+
+Let's look at the available methods:
+
+**map**
+
+Converts one or more properties. Arguments are:
+
+- `from` the source property
+- `to` the target property
+- `PropertyQualifier? all` wildcard for matching properties.
+- `constant` a constant source
+- `bool deep = false` if `true`, the property will recursively map the vale according to an own mapping
+- `Convert? convert` possible conversion object
+
+`from` and `to` accept:
+- single property names ( e.g. `"value"` )
+- property paths ( e.g. `path("price", "value")`
+
+for mappings that simply map properties that have matching names, you can use
+
+`all: matchingProperties()` or `all: matchingProperties().except(["value"])`
+
+A conversion is a typed function wrapped in a `Convert` class:
+
+```Dart
+map(from: "id", to: "id", convert: Convert<String,String>((v) => "${v}XXX")
+```
+
+**finalize**
+
+Every mapping can add a function that adds any custom logic:
+
+```Dart
+  mapping<From,To>()
+     .map(...)
+     .finalize((source, target) => target.x = source.y * 2)
+```
+
 
 ## Databinding
 
