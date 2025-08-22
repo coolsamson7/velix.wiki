@@ -524,6 +524,73 @@ extension BindSlider on FormMapper {
 
 ### Implementing a new Adapter
 
+Every adapter needs to extend `AbstractValuedWidgetAdapter<T>` with `T` being the widget class.
+
+In the constructor, both the "name" and the theme or platform need to be specified. A platform "" means, that this is a universal adapter.
+If it is a completely new type, the corresponding extension has to be implemented as well.
+
+Make sure, to call the constructor somewhere, as this fills the registry.
+
+The main functions are:
+- `build()` constructs the widget
+- `dynamic getValue(T widget)` return the current value
+- `void setValue(T widget, dynamic value, ValuedWidgetContext context)` sets a new value
+
+There are widget types ( e.g. a switch ) that needs to be rebuilt with a new value, so occasionally `setValue` is empty!
+
+Adapters are stateless. In order to keep state, the associated `WidgetProperty` has an `args` field, that can be used.
+Think of the `TextEditingController` and `FocusNode` objects, that need to be preserved.
+
+Checkout the code of the corresponding adapters, e.g. `TextFieldAdapter`. This widget is btw. the most complicated since it has to deal with validation and coercions as well. A base class has been created that deals with those topics already!
+
+Here is an example of a simple adapter:
+```Dart
+class SwitchAdapter extends AbstractValuedWidgetAdapter<CupertinoSwitch> {
+  // constructor
+
+  SwitchAdapter() : super('switch', 'iOS');
+
+  // override
+
+  @override
+  CupertinoSwitch build({required BuildContext context, required FormMapper mapper, required String path, required Keywords args}) {
+    var typeProperty = mapper.computeProperty(mapper.type, path);
+
+    // compute initial value
+
+    var initialValue = typeProperty.get(mapper.instance, ValuedWidgetContext(mapper: mapper));
+
+    CupertinoSwitch widget = CupertinoSwitch(
+      value: initialValue,
+      onChanged: (bool newValue) {
+        (context as Element).markNeedsBuild();
+
+        // inform the mapper about the change
+
+        mapper.notifyChange(path: path, value: newValue);
+      },
+    );
+
+    // add a new mapping to the from mapper
+
+    mapper.map(typeProperty: typeProperty, path: path, widget: widget, adapter: this);
+
+    // and return the widget
+
+    return widget;
+  }
+
+  @override
+  dynamic getValue(CupertinoSwitch widget) {
+    return widget.value;
+  }
+
+  @override
+  void setValue(CupertinoSwitch widget, dynamic value, ValuedWidgetContext context) {
+    // noop
+  }
+}
+```
 
 
 
