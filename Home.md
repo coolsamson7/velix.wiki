@@ -387,6 +387,7 @@ class PersonFormPageState extends State<PersonFormPage> {
 ```
 
 Let's highlight some facts:
+- the constructed widgets respect the current platform and will create the corresponding instances
 - type validations ( e.g. length constraints ) are respected automatically
 - error messages are generated in case of violations
 - automatic coercion of types ( e.g. "age" is bound to a text field )
@@ -397,7 +398,54 @@ Let's highlight some facts:
 
 Lets' look at the details.
 
+### FormAdapter
 
+Basis for the mapping is an instance of the class `FormMapper` which is typically constructed in the `initState` method.
+Parameters are:
+- `dynamic instance` the instance that this mapper will map. Remember to annotate the corresponding class with `@Dataclass`
+- `bool twoWay=false`, if `true`, the mapper will update or reconstruct the instance after every change.
+
+The bindings will be created by specific methods, we will cover this in the next chapter!
+
+Make sure to call `dispose` in the corresponding `dispose` method as well!
+
+The following public properties are available:
+- `isTouched` returns `true` if any changes have been triggered by the user via the ui
+- `isValid` returns `true` if all validations are successful
+- `isDirty` returns `true` if the current state is different from the original state
+
+The following methods are available
+- `setValue(dynamic object)` maps the corresponding object,
+- `T commit<T>()` accepts all changes and updates the dirty and touched states. If `twoWay` is `false`, the object is updated in this method!
+- `void rollback()` reverts all changes and restores the original state.
+
+Some remarks on the model instance: If the class ( and all related classes ) are mutable, ui changes ( on the fly or eventually in `commit` ) will simply call property setters. As soon, as we deal with immutable classes ( having final fields )l, this is not possible anymore. Instead a new instance will be constructed via the constructor, including mapped ( and possibly changed ) values and existing values.
+This is the reason, why `commit` returns an instance, since this may be a different instance in case of an immutable root.
+
+In case of a two-way data-binding, this process happens on-the fly, replacing the internal instance!
+
+### Setting up the Form
+
+The root of the form has to be an instance of `SmartForm` which replaces the `Form` element.
+( This is necessary in order to rack the submitted state of the form which is fro whatever reason not possible in Flutter )
+
+Within the form the bindings will be created by specific methods corresponding to supported widget types, e.g. `text`.
+
+**Example**:
+
+```Dart
+mapper.text(path: "firstName", context: context, placeholder": 'First Name'), 
+```
+Mandatory arguments are:
+- `path`: the path to a property of the corresponding model class
+- `context`: the build context.
+
+Depending on the corresponding widget type, additional arguments are possible.
+
+
+### Widget Adapters
+
+### Implementing a new Adapter
 
 
 
