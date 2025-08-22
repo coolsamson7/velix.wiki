@@ -251,12 +251,51 @@ Several configuration options exist, that influence the overall process, as well
 
 **Global Configuration**
 
+Invoking the `JSON` constructor allows you the change global settings. Allowed arguments are:
+- `bool validate` if `true`, every setter will validate the value according to the specified type constraints
+- `List<Convert>? converters` list of converters, that will be used, whenever a corresponding source type is detected.
+- `List<ConvertFactory>? factories` list of converter factories, that will be used, whenever a corresponding source type is detected.
+
+A typical example for a converter is the issue with `DateTime`s, that need to be converted in a string.
+
+```Dart
+Convert<DateTime,String>((value) => value.toIso8601String(), convertTarget: (str) => DateTime.parse(str)
+```
+
+Converter factories help to deal with similar data-types, such as enums.
+
+Based on the class
+
+```Dart
+abstract class ConvertFactory<T,R> {
+  Convert<T,R> getConvert(Type sourceType);
+
+  bool accepts(Type t) {
+    return false;
+  }
+
+  Type getReturnType() {
+    return R;
+  }
+}
+```
+
+a class ` Enum2StringFactory<T extends Enum>` is fro example implemented, that converts enums in their names and vice versa.
 
 
 **Class Configuration**
 
-**Properyt Configuration**
+Every class can add an annotation `@JsonSerializable` with the parameters:
+- `bool includeNull = true`, if `false', `null` values will not be emitted. 
 
+**Property Configuration**
+
+Properties can add the annotation `@Json` with the parameters:
+- `String name = ""` overriding json name
+- `bool ignore = fasle` if `true`, the property will not be written
+- `bool includeNull=true` if `false`, `null`'s will not be written
+- `bool required = true` if `false` the json property is not required. Instead a `defaultValue` may be used 
+- `Object? defaultValue` default value in case of non existing properties
 
 ## Databinding
 
