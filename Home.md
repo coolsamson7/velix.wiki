@@ -477,12 +477,15 @@ class PersonFormPageState extends State<PersonFormPage> {
     Widget result = SmartForm(
       autovalidateMode: AutovalidateMode.onUserInteraction,
       key: mapper.getKey(),
-      ...
-      mapper.text(path: "firstName", context: context, placeholder: 'First Name'), 
-      mapper.text(path: "lastName", context: context, placeholder: 'Last Name'),
-      mapper.text(path: "age", context: context, placeholder: 'Age'),
-      mapper.text(path: "address.city", context: context, placeholder: 'City'),
-      mapper.text(path: "address.street", context: context, placeholder: 'Street'),
+      child: Column(
+         crossAxisAlignment: CrossAxisAlignment.start,
+         children: [
+            mapper.text(path: "firstName", context: context, placeholder: 'First Name'), 
+            mapper.text(path: "lastName", context: context, placeholder: 'Last Name'),
+            mapper.text(path: "age", context: context, placeholder: 'Age'),
+            mapper.text(path: "address.city", context: context, placeholder: 'City'),
+            mapper.text(path: "address.street", context: context, placeholder: 'Street')
+        ])
     );
 
     // set value
