@@ -25,6 +25,8 @@ on ValidationException catch (e) {
 }
 ```
 
+## Specification
+
 All type classes derive from a class `AbstractType<T>` that offer the mentioned methods `isValid()` and `validate()` and the fluent methods:
 
 - `AbstractType<T> optional()` used to allow `null` values.
@@ -83,7 +85,66 @@ Represented by `ListType`
 Any other non-literal types that include validation information are represented by `ObjectType`.
 This requires custom annotations and a code generators as explained in the next chapter!-
 
+## Validation
+
+As seen in the example, validation is either executed by a `isValid()` method or a `validate()`, which throws an exception in case of violations.
+
+The class `ValidationException` in turn contains a list of `TypeViolation`s where every element includes:
+- `Type type` the base type
+- `String name` the constraint name which is the method name ( e.g. "lessThan" )
+- `String path` the path. In case of an embedded attribute of a class, his is the property name ( or path )
+- `dynamic value` the found value
+- `Type params` the parameters of the constraint, e.g. `{value: 100}`
+- `Type message` an optional message
+
 ## Type Meta-Data
+
+A number of mechanisms rely on meta-data of classes and their properties. As this information is not available in Flutter applications, 
+the mechanisms rely on a code generator, that emits code for classes annotated with `@Dataclass()` and properties annotated with `@Attribute()`.
+
+The class used to store and retrieve this information is `TypeDescriptor`.
+
+**Example**
+
+```Dart
+@Dataclass()
+class Money {
+  // instance data
+
+  @Attribute(type: "maxLength 7")
+  final String currency;
+  @Attribute(type: "greaterThan 0")
+  final double value;
+
+  const Money({required this.currency, required this.value});
+}
+
+var money = Money(currency: "EUR", value: 10);
+var descriptor = TypeDescriptor.forType(Money);
+var value = descriptor.get(money, "value");
+```
+
+The generator is triggered with the command
+
+````
+flutter pub run build_runner build --delete-conflicting-outputs
+```
+
+and will require a `build.yaml`.
+
+```yaml
+targets:
+  $default:
+    builders:
+      velix|type_builder:
+        generate_for:
+          include:
+            - lib/main.dart
+```
+
+Will for example scan all artifacts starting the the entry point `main.dart` and generate a `main.type_registry.g.dart`.
+
+Check the generates APIs for more information in the available methods.
 
 ## Mapping
 
