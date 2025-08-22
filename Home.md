@@ -123,7 +123,7 @@ class EasyLocalizationTranslator extends Translator {
 
   @override
   String translate(String key, {Map<String, String>  args = const {}}) {
-    return key.tr(namedArgs: args); // ok, that'S easy :-)
+    return key.tr(namedArgs: args); // ok, that's easy :-)
   }
 }
 ``` 
@@ -169,7 +169,8 @@ resulting in
 Please make sure, that both aspects are setup correctly, e.g.
 
 ```Dart
-EasyLocalizationTranslator()
+EasyLocalizationTranslator();
+
 TypeViolationTranslationProvider();
 
 // plus the setup of EasyLocalization
@@ -225,6 +226,37 @@ targets:
 ```
 
 Will for example scan all artifacts starting the the entry point `main.dart` and generate a `main.type_registry.g.dart`.
+
+The resulting code is quite readable ( in contrast to `reflectable` for example )
+
+```Dart
+ type<Money>(
+    name: 'asset:velix/test/main.dart.Money',
+    params: [
+      param<String>('currency', isNamed: true, isRequired: true), 
+      param<int>('value', isNamed: true, isRequired: true)
+    ],
+    constructor: ({String currency = '', int value = 0}) => Money(currency: currency, value: value),
+    fields: [
+      field<Money,String>('currency',
+        type: StringType().maxLength(7),
+        annotations: [
+          Json(name: "currency", includeNull: true, required: true, defaultValue: "EU", ignore: false)
+        ],
+        getter: (obj) => (obj as Money).currency,
+        isFinal: true,
+      ), 
+      field<Money,int>('value',
+        type: IntType().greaterThan(0),
+        annotations: [
+          Json(includeNull: true, required: true, defaultValue: 1, ignore: false)
+        ],
+        getter: (obj) => (obj as Money).value,
+        isFinal: true,
+      )
+    ]
+  );
+```
 
 Check the generates APIs for more information in the available methods.
 
@@ -475,6 +507,8 @@ Let's highlight some facts:
 - no problem with focus handling, etc.
 
 Lets' look at the details.
+
+An example is implemented in the embedded "example" app on the settings tab, where you can play around with the widgets and see the model and form changes!
 
 ### FormAdapter
 
