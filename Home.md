@@ -446,11 +446,11 @@ class PersonFormPageState extends State<PersonFormPage> {
       autovalidateMode: AutovalidateMode.onUserInteraction,
       key: mapper.getKey(),
       ...
-      mapper.text(path: "firstName", context: context, placeholder": 'First Name'), 
-      mapper.text(path: "lastName", context: context, placeholder": 'Last Name'),
-      mapper.text(path: "age", context: context, placeholder": 'Age'),
-      mapper.text(path: "address.city", context: context, placeholder": 'City'),
-      mapper.text(path: "address.street", context: context, placeholder": 'Street'),
+      mapper.text(path: "firstName", context: context, placeholder: 'First Name'), 
+      mapper.text(path: "lastName", context: context, placeholder: 'Last Name'),
+      mapper.text(path: "age", context: context, placeholder: 'Age'),
+      mapper.text(path: "address.city", context: context, placeholder: 'City'),
+      mapper.text(path: "address.street", context: context, placeholder: 'Street'),
     );
 
     // set value
@@ -512,7 +512,7 @@ Within the form the bindings will be created by specific methods corresponding t
 **Example**:
 
 ```Dart
-mapper.text(path: "firstName", context: context, placeholder": 'First Name'), 
+mapper.text(path: "firstName", context: context, placeholder: 'First Name'), 
 ```
 Mandatory arguments are:
 - `path`: the path to a property of the corresponding model class
