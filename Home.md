@@ -440,10 +440,87 @@ Mandatory arguments are:
 - `path`: the path to a property of the corresponding model class
 - `context`: the build context.
 
-Depending on the corresponding widget type, additional arguments are possible.
+Depending on the corresponding widget type, additional arguments are possible. 
+The following methods - implemented as `FormMapper` extensions - are:
 
+- `Switch` no additional arguments
+- `checkbox` no additional arguments
+- `slider`
+   - `required int min` the minimum value
+   - `required int max` the maximum value
+- `text`
+   - `String? prefix` a prefix used by the IOs flavor
+   - `String? placeholder` optional placeholder
+   - `TextStyle? style` optional style
+   - `EdgeInsetsGeometry? padding` optional padding
+- `date`
+   - `DateTime? firstDate` minimum date
+   - `DateTime? firstDate` maximum date
+   - `DateFormat? dateFormat` date format
+
+Why extensions? Because we don't know, and don't even want to know the overall set of supported widgets. It should be completely flexible and pluggable.
 
 ### Widget Adapters
+
+The concept relies on a registry of `WidgetAdapter` classes, that contribute new widget flavors dynamically.
+The class is declared as:
+
+```Dart
+/// base class for widget adapters
+/// [T] the widget type
+abstract class ValuedWidgetAdapter<T> {
+  /// return the element type
+  Type getType();
+
+  /// return the platform name
+  String getPlatform();
+
+  /// return the element name
+  String getName();
+
+  /// return the current value given a widget
+  /// [widget] the widget
+  dynamic getValue(T widget);
+
+  /// set a current value
+  /// [widget] the widget
+  /// [value] the value
+  /// [context] the [ValuedWidgetContext]
+  void setValue(T widget, dynamic value, ValuedWidgetContext context);
+
+  /// dispose any resources
+  void dispose(WidgetProperty property);
+
+  /// build and bind the corresponding widget
+  /// [context] a [FormMapper]
+  /// [mapper] the [FormMapper]
+  /// [path] a field path
+  /// [args] and parameters that will be handled by the adapter
+  Widget build({required BuildContext context, required FormMapper mapper, required String path, required Keywords args});
+}
+```
+
+As you can see, every adapter is specific to a theme - currently "iOS" and "material" - which relates to the current platform.
+Setting up the system will require you to call
+
+```Dart
+registerWidgets(TargetPlatform platform)
+```
+
+which will instantiate the corresponding adapters. Tho other side-effect of the import is , that the corresponding extension are declared:
+
+**Example**:
+
+```Dart
+extension BindSlider on FormMapper {
+  Widget slider({required String path,  required BuildContext context, required int min,  required int max}) {
+    return bind("slider", path: path, context: context, args: Keywords({
+      "min": min,
+      "max": max,
+    }));
+  }
+}
+```
 
 ### Implementing a new Adapter
 
