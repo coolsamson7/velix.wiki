@@ -258,7 +258,7 @@ The resulting code is quite readable ( in contrast to `reflectable` for example 
   );
 ```
 
-Check the generates APIs for more information in the available methods.
+Check the generates [API](http://ernstandreas.de/velix/reflectable_reflectable/TypeDescriptor-class.html) for more information in the available methods.
 
 ## Mapping
 
