@@ -98,6 +98,84 @@ The class `ValidationException` in turn contains a list of `TypeViolation`s wher
 - `Type params` the parameters of the constraint, e.g. `{value: 100}`
 - `Type message` an optional message
 
+### I18N
+
+Constraint violations result in instances of `TypeViolation` that contain all necessary information to be localized.
+
+The process relies on two mechanisms:
+
+**Translator**
+
+A overall `Translator` instance is able to translate strings given a key and optional arguments.
+A specific subclass needs to be implemented that delegates the a concrete i18n mechanism ( e.g. i18next )
+
+**Example**:
+
+```Dart
+class EasyLocalizationTranslator extends Translator {
+  // constructor
+
+  EasyLocalizationTranslator() {
+    Translator.instance = this;
+  }
+
+  // implement
+
+  @override
+  String translate(String key, {Map<String, String>  args = const {}}) {
+    return key.tr(namedArgs: args); // ok, that'S easy :-)
+  }
+}
+``` 
+
+**TranslationProvider**
+
+`TranslationProvider`s are simple strategy classes that are able to translate a specific type. They of course usually use the `Translator`.
+
+A singleton `TranslationManager` is able to delegate to the specific provider given an instance.
+
+Back to a `TypeViolation`. A specific provider `TypeViolationTranslationProvider` will use the internal data and will look for localization templates:
+
+```Dart
+class TypeViolationTranslationProvider extends TranslationProvider<TypeViolation> {
+  // override
+
+  @override
+  String translate(instance) {
+    return Translator.tr("validation.${instance.type.toString().toLowerCase()}.${instance.name}", args: instance.params.map(
+          (key, value) => MapEntry(key, value.toString()),
+    ));
+  }
+}
+```
+
+**Example**:
+
+A `IntType().lessThan(100)` violation will lookup a key `validation.int.lessThan`, and will translate it given the parameters `{'lessThan': 100}`
+
+The appropriate json under 
+
+`assets/locales/<locale>/velix.json`
+
+is
+
+ `must be greater than {greaterThan}` 
+
+resulting in 
+
+`must be greater than 100`
+
+
+Please make sure, that both aspects are setup correctly, e.g.
+
+```Dart
+EasyLocalizationTranslator()
+TypeViolationTranslationProvider();
+
+// plus the setup of EasyLocalization
+
+```
+
 ## Type Meta-Data
 
 A number of mechanisms rely on meta-data of classes and their properties. As this information is not available in Flutter applications, 
