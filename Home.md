@@ -178,6 +178,8 @@ The operations are described with a chain of `map` calls, that describe the mapp
 
 There can be multiple `mapping`'s, as soon as we add a `deep` qualifier for a specific property.
 
+### Definition
+
 Let's look at the available methods:
 
 **map**
@@ -215,7 +217,49 @@ Every mapping can add a function that adds any custom logic:
      .finalize((source, target) => target.x = source.y * 2)
 ```
 
+### Execution
+
+The mapping is execute with the method
+
+```Dart
+ T? map<S,T>(S source, {MappingContext? context})
+```
+
+`MappingContext` is an internal class, that is used while mapping recursively. This instance is used to track certain aspects, such as the map of already mapped objects, ...
+
+## JSON
+
+A special mapper is exposed that can transform classes into `Map<String, dynamic>` instances and vice versa.
+
+**Example**
+
+With no additional annotations, the class `JSON` offers static methods:
+
+```Dart
+var money = Money(currency: "EUR", value: 1.0);
+
+// serialize
+
+var json = JSON.serialize(money);
+
+// deserialize
+
+var result = JSON.deserialize<Mutable>(json);
+```
+
+Several configuration options exist, that influence the overall process, as well as individual operations.
+
+**Global Configuration**
+
+
+
+**Class Configuration**
+
+**Properyt Configuration**
+
 
 ## Databinding
 
 ## Commands
+
+TODO
