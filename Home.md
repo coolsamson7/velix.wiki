@@ -408,6 +408,23 @@ Properties can add the annotation `@Json` with the parameters:
 - `bool required = true` if `false` the json property is not required. Instead a `defaultValue` may be used 
 - `Object? defaultValue` default value in case of non existing properties
 
+**Performance**
+
+As this is often an aspect that usually favors mappers that apply complete code generation, benchmarks using a model mesh consisting of
+- an invoice ( 2 attributes ),
+- containing 10 products ( 3 attributes ),
+- including a price class and an enum
+
+showed the following numbers:
+
+
+```
+Serialized 100000, time: 226 ms, avg=0.00226
+Deserialized 100000, time: 421 ms, avg=0.00421
+```
+
+and was by far better than other reflection based approaches ( e.g. `dart_json_mapper` ) and even generator based (e.g. `dart_mappable`)
+
 ## Form Databinding
 
 Flutter doesn't offer much help in binding values to form elements, leaving a ton of problems to the developers:
