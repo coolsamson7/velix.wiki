@@ -225,7 +225,7 @@ targets:
             - lib/main.dart
 ```
 
-Will for example scan all artifacts starting the the entry point `main.dart` and generate a `main.type_registry.g.dart`.
+Will for example scan all artifacts starting from the entry point `main.dart` and generate a `main.type_registry.g.dart`.
 
 The resulting code is quite readable ( in contrast to `reflectable` for example )
 
@@ -300,7 +300,7 @@ Converts one or more properties. Arguments are:
 - `from` the source property
 - `to` the target property
 - `PropertyQualifier? all` wildcard for matching properties.
-- `constant` a constant source
+- `constant` a constant source, e.g. `1`
 - `bool deep = false` if `true`, the property will recursively map the vale according to an own mapping
 - `Convert? convert` possible conversion object
 
@@ -320,7 +320,7 @@ map(from: "id", to: "id", convert: Convert<String,String>((v) => "${v}XXX")
 
 **finalize**
 
-Every mapping can add a function that adds any custom logic:
+Every mapping can add a function that adds custom logic:
 
 ```Dart
   mapping<From,To>()
@@ -391,7 +391,7 @@ abstract class ConvertFactory<T,R> {
 }
 ```
 
-a class ` Enum2StringFactory<T extends Enum>` is fro example implemented, that converts enums in their names and vice versa.
+a class ` Enum2StringFactory<T extends Enum>` is for example implemented, that converts enums in their names and vice versa.
 
 
 **Class Configuration**
@@ -403,7 +403,7 @@ Every class can add an annotation `@JsonSerializable` with the parameters:
 
 Properties can add the annotation `@Json` with the parameters:
 - `String name = ""` overriding json name
-- `bool ignore = fasle` if `true`, the property will not be written
+- `bool ignore = false` if `true`, the property will not be written
 - `bool includeNull=true` if `false`, `null`'s will not be written
 - `bool required = true` if `false` the json property is not required. Instead a `defaultValue` may be used 
 - `Object? defaultValue` default value in case of non existing properties
@@ -420,7 +420,7 @@ Flutter doesn't offer much help in binding values to form elements, leaving a to
 
 Gosh!
 
-Since we have most of the informations, thais can be done much easier.
+Since we have most of the informations, this can be done much easier.
 
 Let's look at an example first:
 
@@ -509,7 +509,7 @@ Let's highlight some facts:
 - two-way data-binding, if requested
 - no problem with focus handling, etc.
 
-Lets' look at the details.
+Let's look at the details.
 
 An example is implemented in the embedded "example" app on the settings tab, where you can play around with the widgets and see the model and form changes!
 
@@ -530,21 +530,21 @@ The following public properties are available:
 - `isDirty` returns `true` if the current state is different from the original state
 
 The following methods are available
-- `setValue(dynamic object)` maps the corresponding object,
-- `T commit<T>()` accepts all changes and updates the dirty and touched states. If `twoWay` is `false`, the object is updated in this method!
-- `void rollback()` reverts all changes and restores the original state.
+- `setValue(dynamic object)` maps the corresponding object
+- `T commit<T>()` accepts all changes and updates the dirty and touched states. If `twoWay` is `false`, the object is updated at this point!
+- `void rollback()` reverts all changes and restores the original state and model.
 
-Some remarks on the model instance: If the class ( and all related classes ) are mutable, ui changes ( on the fly or eventually in `commit` ) will simply call property setters. As soon, as we deal with immutable classes ( having final fields )l, this is not possible anymore. Instead a new instance will be constructed via the constructor, including mapped ( and possibly changed ) values and existing values.
-This is the reason, why `commit` returns an instance, since this may be a different instance in case of an immutable root.
+Some remarks on the model instance: If the class ( and all related classes ) is mutable, ui changes ( on the fly or eventually in `commit` ) will simply call property setters. As soon as we deal with immutable classes ( having final fields ), this is not possible anymore. Instead a new instance will be constructed via the constructor, including mapped ( and possibly changed ) values and existing values.
+This is the reason, why `commit()` returns an instance, since this may be a different instance in case of an immutable root.
 
 In case of a two-way data-binding, this process happens on-the fly, replacing the internal instance!
 
 ### Setting up the Form
 
 The root of the form has to be an instance of `SmartForm` which replaces the `Form` element.
-( This is necessary in order to rack the submitted state of the form which is fro whatever reason not possible in Flutter )
+( This is necessary in order to track the submitted state of the form which is for whatever reason not possible in Flutter )
 
-Within the form the bindings will be created by specific methods corresponding to supported widget types, e.g. `text`.
+Within the form the widgets including their model bindings will be created by specific methods corresponding to supported widget types, e.g. `text`.
 
 **Example**:
 
@@ -622,7 +622,7 @@ Setting up the system will require you to call
 registerWidgets(TargetPlatform platform)
 ```
 
-which will instantiate the corresponding adapters. Tho other side-effect of the import is , that the corresponding extension are declared:
+which will instantiate the corresponding adapters. The other side-effect of the import is, that the corresponding extension are declared:
 
 **Example**:
 
@@ -656,7 +656,7 @@ There are widget types ( e.g. a switch ) that needs to be rebuilt with a new val
 Adapters are stateless. In order to keep state, the associated `WidgetProperty` has an `args` field, that can be used.
 Think of the `TextEditingController` and `FocusNode` objects, that need to be preserved.
 
-Checkout the code of the corresponding adapters, e.g. `TextFieldAdapter`. This widget is btw. the most complicated since it has to deal with validation and coercions as well. A base class has been created that deals with those topics already!
+Checkout the code of the corresponding adapters, e.g. `TextFieldAdapter`. This widget is btw. the most complicated since it has to deal with validation and coercions as well. A base class has been created, btw., that deals with those topics already!
 
 Here is an example of a simple adapter:
 ```Dart
@@ -686,7 +686,7 @@ class SwitchAdapter extends AbstractValuedWidgetAdapter<CupertinoSwitch> {
       },
     );
 
-    // add a new mapping to the from mapper
+    // add a new mapping to the mapper
 
     mapper.map(typeProperty: typeProperty, path: path, widget: widget, adapter: this);
 
@@ -706,9 +706,6 @@ class SwitchAdapter extends AbstractValuedWidgetAdapter<CupertinoSwitch> {
   }
 }
 ```
-
-
-
 
 ## Commands
 
