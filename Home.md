@@ -5,6 +5,8 @@ Velix covers a number of common topics that need to be solved in typical flutter
 - declarative model based mapping
 - json serialization and deserialization
 - model based data-binding of form elements
+- tracing
+- i18n
 
 ## Validation
 
@@ -664,18 +666,40 @@ If it is a completely new type, the corresponding extension has to be implemente
 Make sure, to call the constructor somewhere, as this fills the registry.
 
 The main functions are:
-- `build()` constructs the widget
-- `dynamic getValue(T widget)` return the current value
-- `void setValue(T widget, dynamic value, ValuedWidgetContext context)` sets a new value
+- `build(...)` constructs the widget and establishes the association between the widget and a model value
+- `dynamic getValue(T widget)` return the current value of the widget
+- `void setValue(T widget, dynamic value, ValuedWidgetContext context)` reflects a new model value in the widget
+- `dispose(WidgetAdapter adapter)` cleanup method for any cerated ressources.
 
 There are widget types ( e.g. a switch ) that needs to be rebuilt with a new value, so occasionally `setValue` is empty!
 
-Adapters are stateless. In order to keep state, the associated `WidgetProperty` has an `args` field, that can be used.
-Think of the `TextEditingController` and `FocusNode` objects, that need to be preserved.
+Let's look at the `build` method. The following named parameters are declared:
+- `BuildContext context`the build context
+- `FormMapper mapper` the mapper
+- `TypeProperty property` an object that is able to access model properties
+- `Keywords args` a map-like object that includes dynamic parameters passed to the adapter.
 
-Checkout the code of the corresponding adapters, e.g. `TextFieldAdapter`. This widget is btw. the most complicated since it has to deal with validation and coercions as well. A base class has been created, btw., that deals with those topics already!
+Essential duties of the method are:
+- creating a widget, given the parameters
+- listening to widget changes, notifying the mapper about any new values, which is done via `mapper.notifyChange(property: property, value: newValue);`
+- and establish the binding between model and widget, by calling the mapper method `map`.
 
-Here is an example of a simple adapter:
+The required `map` parameters are
+- `TypeProperty property` the model property
+- `Widget widget` the created widget
+- `ValuedWidgetAdapter adapter` the adapter ( which is `this` )
+
+typedef DisplayValue<S,T> = T Function(S);
+typedef ParseValue<S,T> = S Function(T value);
+
+And two optional parameters: 
+- `DisplayValue displayValue` a function converting a model value to a value suitable for the widget ( `DisplayValue<S,T> = T Function(S)`)
+- `ParseValue parseValue` the opposite function converting a widget value back to the value deinied in the model ( ` ParseValue<S,T> = S Function(T value) `) 
+
+Think of a text field displaying number values!
+
+Here is the original adapter for a switch widget:
+
 ```Dart
 class SwitchAdapter extends AbstractValuedWidgetAdapter<CupertinoSwitch> {
   // constructor
@@ -685,15 +709,9 @@ class SwitchAdapter extends AbstractValuedWidgetAdapter<CupertinoSwitch> {
   // override
 
   @override
-  CupertinoSwitch build({required BuildContext context, required FormMapper mapper, required String path, required Keywords args}) {
-    var typeProperty = mapper.computeProperty(mapper.type, path);
-
-    // compute initial value
-
-    var initialValue = typeProperty.get(mapper.instance, ValuedWidgetContext(mapper: mapper));
-
+  CupertinoSwitch build({required BuildContext context, required FormMapper mapper, required TypeProperty property, required Keywords args}) {
     CupertinoSwitch widget = CupertinoSwitch(
-      value: initialValue,
+      value: mapper.getValue(property),
       onChanged: (bool newValue) {
         (context as Element).markNeedsBuild();
 
@@ -705,7 +723,7 @@ class SwitchAdapter extends AbstractValuedWidgetAdapter<CupertinoSwitch> {
 
     // add a new mapping to the mapper
 
-    mapper.map(typeProperty: typeProperty, path: path, widget: widget, adapter: this);
+    mapper.map(property: property, path: path, widget: widget, adapter: this);
 
     // and return the widget
 
@@ -723,6 +741,56 @@ class SwitchAdapter extends AbstractValuedWidgetAdapter<CupertinoSwitch> {
   }
 }
 ```
+
+Things get a little but more complicated, when we need to preserve state between subsequent calls, as the adapters are stateless.
+Text fields for example need to keep their `TextEditingController` and `FocusNode`. 
+
+The stateful object which can be used to remember state is the `WidgetProperty`, which is created inside the `map` method. It has an internal dict, which can be accessed via `setArg(String key, dynamic value)` and `T arg<T>(String key)`.
+
+The sequence inside the text field adapter `map` code is:
+
+```Dart
+
+TextEditingController? controller;
+
+// check, if we are already mapped
+
+WidgetProperty? widgetProperty = mapper.findWidget(property.path);
+
+// if, yes, here is my text controller
+
+if ( widgetProperty != null) {
+  // take the store controller
+      
+   controller = widgetProperty.arg("controller");
+}
+else {
+   controller = TextEditingController();
+   // set it up...
+}
+
+// create the widget
+
+Widget widget = ...
+
+// establish binding
+
+mapper.map(..);
+
+// and remember the controller, if this is the first time
+
+if ( widgetProperty == null) {
+   widgetProperty = mapper.findWidget(property.path)!; // returns teh just created widget property
+
+   widgetProperty.setArg("controller", controller);
+}
+````
+
+Checkout the code of the corresponding adapters, e.g. `TextFieldAdapter`. This widget is btw. the most complicated since it has to deal with validation and coercions as well. A base class has been created, btw., that deals with those topics already!
+
+## Tracing
+
+## I18N
 
 ## Commands
 
