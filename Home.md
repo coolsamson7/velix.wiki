@@ -606,8 +606,8 @@ abstract class ValuedWidgetAdapter<T> {
   /// return the element type
   Type getType();
 
-  /// return the platform name
-  String getPlatform();
+  /// return the theme name
+  String getTheme();
 
   /// return the element name
   String getName();
@@ -660,27 +660,27 @@ extension BindSlider on FormMapper {
 
 Every adapter needs to extend `AbstractValuedWidgetAdapter<T>` with `T` being the widget class.
 
-In the constructor, both the "name" and the theme or platform need to be specified. A platform "" means, that this is a universal adapter.
+In the constructor, both the "name" and the theme need to be specified.
 If it is a completely new type, the corresponding extension has to be implemented as well.
 
-Make sure, to call the constructor somewhere, as this fills the registry.
+Make sure, to call the constructor somewhere, as this invokes the registration.
 
 The main functions are:
 - `build(...)` constructs the widget and establishes the association between the widget and a model value
 - `dynamic getValue(T widget)` return the current value of the widget
 - `void setValue(T widget, dynamic value, ValuedWidgetContext context)` reflects a new model value in the widget
-- `dispose(WidgetAdapter adapter)` cleanup method for any cerated ressources.
+- `dispose(WidgetAdapter adapter)` cleanup method for any created ressources attached to the widget.
 
 There are widget types ( e.g. a switch ) that needs to be rebuilt with a new value, so occasionally `setValue` is empty!
 
 Let's look at the `build` method. The following named parameters are declared:
-- `BuildContext context`the build context
+- `BuildContext context` the build context
 - `FormMapper mapper` the mapper
 - `TypeProperty property` an object that is able to access model properties
 - `Keywords args` a map-like object that includes dynamic parameters passed to the adapter.
 
 Essential duties of the method are:
-- creating a widget, given the parameters
+- creating a widget, given the parameters and the initial value
 - listening to widget changes, notifying the mapper about any new values, which is done via `mapper.notifyChange(property: property, value: newValue);`
 - and establish the binding between model and widget, by calling the mapper method `map`.
 
@@ -710,17 +710,15 @@ class SwitchAdapter extends AbstractValuedWidgetAdapter<CupertinoSwitch> {
     CupertinoSwitch widget = CupertinoSwitch(
       value: mapper.getValue(property),
       onChanged: (bool newValue) {
-        (context as Element).markNeedsBuild();
-
         // inform the mapper about the change
 
-        mapper.notifyChange(path: path, value: newValue);
+        mapper.notifyChange(property: property, value: newValue);
       },
     );
 
     // add a new mapping to the mapper
 
-    mapper.map(property: property, path: path, widget: widget, adapter: this);
+    mapper.map(property: property, widget: widget, adapter: this);
 
     // and return the widget
 
