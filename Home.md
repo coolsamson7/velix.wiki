@@ -689,12 +689,9 @@ The required `map` parameters are
 - `Widget widget` the created widget
 - `ValuedWidgetAdapter adapter` the adapter ( which is `this` )
 
-typedef DisplayValue<S,T> = T Function(S);
-typedef ParseValue<S,T> = S Function(T value);
-
 And two optional parameters: 
 - `DisplayValue displayValue` a function converting a model value to a value suitable for the widget ( `DisplayValue<S,T> = T Function(S)`)
-- `ParseValue parseValue` the opposite function converting a widget value back to the value deinied in the model ( ` ParseValue<S,T> = S Function(T value) `) 
+- `ParseValue parseValue` the opposite function converting a widget value back to the value deinied in the model ( `ParseValue<S,T> = S Function(T value)`) 
 
 Think of a text field displaying number values!
 
@@ -765,7 +762,7 @@ if ( widgetProperty != null) {
    controller = widgetProperty.arg("controller");
 }
 else {
-   controller = TextEditingController();
+   controller = TextEditingController(); // don't forget the dispose method!
    // set it up...
 }
 
