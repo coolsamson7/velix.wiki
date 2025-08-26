@@ -788,10 +788,10 @@ Checkout the code of the corresponding adapters, e.g. `TextFieldAdapter`. This w
 
 # I18N
 
-An i18n is implemented with more or less the same scope and api as popular libraries like `i18next`. but some additional features i haven't found anywhere else.
+An i18n solution is included with more or less the same scope and api as popular libraries like `i18next`. but some additional features i haven't found anywhere else.
 The solution is made up of two distinct elements.
 
-A `LocaleManager` is reposonsible to keep track of the current locale.
+A `LocaleManager` is repsponsible to keep track of the current locale.
 
 It is constructed via
 
@@ -803,12 +803,12 @@ and can return the current locale via the `locale` property.
 Being a `ChangeNotifier` - it can inform listeners about any changes of this property,
 
 `I18N` is a class that is used to configure the setup. The constructor accepts the parameters:
-- ` LocaleManager localeManager` the locale manager
-- ` TranslationLoader loader` a loader that is used to load localizations
--  `Locale? fallbackLocale` a fallback locale that will be used for missing keys in the main locale.
--  `List<String>? preloadNamespaces` list of namespaces to preload
--  `List<Formatter>? formatters` list of additional fromatter that can be used in the interpolatin process.
--  `int cacheSize = 50` cache size fro prcomputed interpolation fucntions in a LRU cache
+- `LocaleManager localeManager` the locale manager
+- `TranslationLoader loader` a loader that is used to load localizations
+- `Locale? fallbackLocale` a fallback locale that will be used for missing keys in the main locale.
+- `List<String>? preloadNamespaces` list of namespaces to preload
+- `List<Formatter>? formatters` list of additional formatter that can be used in the interpolation process.
+- `int cacheSize = 50` cache size fro precomputed interpolation functions in a LRU cache
 
 After initialization a string extension
 
@@ -837,17 +837,17 @@ The class `TranslationLoader` is used to load translations.
 ```Dart
 abstract class TranslationLoader {
   /// load translations given a namespace and a list of locales
-  /// [locales] list of [Locale]s that determine the overall result. Starting with the first locale, teh resulting map is computed, the following locales will act as fallbacks, in case of missing keys.
+  /// [locales] list of [Locale]s that determine the overall result. Starting with the first locale, the resulting map is computed, the following locales will act as fallbacks, in case of missing keys.
   Future<Map<String, dynamic>> load(List<Locale> locales, String namespace);
 }
 ```
 
-The result is a - possibly recursive - map contaning the localizations.
+The result is a - possibly recursive - map containing the localizations.
 
 The argument is a list of locales, since we wan't to have a fallback mechanism in case of missing localization values in the main locale. 
 This list is computed with the following logic:
 - start with the main locale
-- if the locale has a country code, continue wioth the language code
+- if the locale has a country code, continue with the language code
 - continue with a possible fallback locale
 - if the fallback locale has a country code, continue with it's language code
 
@@ -873,7 +873,7 @@ Arguments are:
 }
 ```
 
-tells the loader, that the namespace "validation" is stored in the assets of teh package "velix".
+tells the loader, that the namespace "validation" is stored in the assets of the package "velix".
 
 Translations are stored in json files under the locale dir.
 
@@ -903,7 +903,7 @@ will format numbers given the current locale ( influencing "," or "." in floatin
 
 "{price:currency(name: 'EUR')}"
 
-Different formatters allow different parameters, with all formatters typically supporting `String laccle` as a locale code.
+Different formatters allow different parameters, with all formatters typically supporting `String locale` as a locale code.
 
 Implemented formatters are:
 
@@ -921,9 +921,9 @@ Implemented formatters are:
 **date**
 
 - `String locale`
-- `String pattern` pattern accoring to the used formatting class `DateFormat`, e.g. `yMMMd`
+- `String pattern` pattern according to the used formatting class `DateFormat`, e.g. `yMMMd`
 
-Unil now, the parameters where part of the template itself. In order to be more flexible, they can also relate to dynamic parameters by prefixing the with "$".
+Until now, the parameters where part of the template itself. In order to be more flexible, they can also relate to dynamic parameters by prefixing the with "$".
 
 **Example**:
 
@@ -954,7 +954,7 @@ A typical setup requires to initialize the main elements:
   runApp(
     ChangeNotifierProvider.value(
       value: localeManager,
-      child: TODOApp(i18n: i18n),
+      child: App(i18n: i18n),
     ),
   );
 ```
@@ -970,7 +970,7 @@ and an application running as a locale consumer including some localizationDeleg
 
             // localization
 
-            localizationsDelegates: [I18nDelegate(i18n: i18n), GlobalCupertinoLocalizations.delegate,],
+            localizationsDelegates: [I18nDelegate(i18n: i18n), GlobalCupertinoLocalizations.delegate],
             supportedLocales: localeManager.supportedLocales,
             locale: localeManager.locale
           );
