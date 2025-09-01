@@ -374,7 +374,7 @@ class Foo{
   }
 }
 
-``
+```
 
 ### Parameters
 
