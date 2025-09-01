@@ -324,6 +324,22 @@ class Factory {
 Th methods can contain any number of injectable arguments.
 The `@Create()` accept the same arguments as `@Injectable`
 
+### Conditional Registration
+
+Class can container an additional annotation `@Conditional(requires: ...)` the expresses a condition on the environment.
+Currently supported is to specify the name of a feature:
+
+```Dart
+@Injectable()
+@Conditional(requires: feature("prod"))
+class Prod {
+   const Prod();
+}
+```
+
+This class will only be registered, if the conditions is satisfied. ( See chapter on environments )
+
+
 ### Lifecycle methods
 
 It is possible to annotate methods with specific annotations to mark them as callbacks which will be called during construction of the instance. The annotations relate to the lifecycle phases which are:
@@ -335,6 +351,30 @@ It is possible to annotate methods with specific annotations to mark them as cal
 The annotations are: `@Inject`, `@OnInit`, `@OnRunning`, `@OnDestroyed`.
 
 All methods can declare any number of injectable parameters.
+
+**Example**:
+```Dart
+@Injectable()
+class Foo{
+  const Foo();
+
+  @OnInit()
+  void onInit(Environment environment, @Value("foo", defaultValue: 1) int value) {
+    ...
+  }
+
+  @OnRunning()
+  void onRunning(ConfigurationManger manager) {
+    ...
+  }
+
+  @OnDestroy()
+  void onDestroy() {
+    ...
+  }
+}
+
+``
 
 ### Parameters
 
@@ -379,7 +419,38 @@ The container is called environment and is constructed, given a module:
 var environment = Environment(forModule: ApplicationModule);
 ```
 
-Base
+Different parameters are possible:
+- `List<String> features` a list of features that will influence the creation of conditional classes
+- `Type? forModule` the module class
+- `Environment? parent` an optional parent environment.
+
+Setting a parent environment, means that all of its declarations are inherited.
+If an inherited object is requested and created, it will still stay in the defining environment ( the parent in that case ).
+
+The exceptions are objects with scope "environment", which will be recreated even if the parent already owns an instance!
+
+Think of a flutter widget that needs to setup a couple of objects that will be destroyed as soon as the widget is destroyed.
+
+In these cases, it makes sense, btw. to skip a module declaration of the environment and simply inherit everything!.
+
+### Retrieval
+
+The only method to retrieve objects is
+
+```Dart
+T get<T>({Type? type})
+```
+
+( the optional named parameter is used btw. for cases, where a generic parameter is not available) 
+
+Depending on the scope, it will either create a new instance or return a cached instance!
+
+### Destruction
+
+An Environment can be destroyed, by calling the method `destroy()`.
+
+It will clear its instance container and call all declared `@OnDestory` callbacks.
+   
 
 ## Mapping
 
