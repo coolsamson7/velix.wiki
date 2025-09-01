@@ -350,6 +350,8 @@ It is possible to annotate methods with specific annotations to mark them as cal
 
 The annotations are: `@Inject`, `@OnInit`, `@OnRunning`, `@OnDestroyed`.
 
+In case of parent classes, all methods except `OnDestroy` are called from parent to child classes!
+
 All methods can declare any number of injectable parameters.
 
 **Example**:
@@ -409,7 +411,59 @@ class ApplicationModule {
 
    ...
 }
-``
+```
+
+### Configuration Values
+
+The basis for injecting configuration values is a central `ConfigurationManager` that keeps track of configuration values.
+
+In order to provider them, `ConfigurationSource` instances need to be registered, that provide them based on this interface
+```Dart
+@Injectable()
+abstract class ConfigurationSource {
+  @Inject()
+  void setManager(ConfigurationManager manager) {
+    manager._register(this);
+  }
+
+  /// Return the configuration values of this source as a dictionary.
+  Map<String, dynamic> load();
+}
+```
+
+As you see, an `@Inject` callback is declared in this abstract class, that will link it to the manager.
+
+A simple class `ConfigurationValues` is implemented that let's you pass values in form of a - recursive - map.
+
+Typically a module will declare the instances:
+
+**Example**:
+```Dart
+@Module()
+class TestModule {
+  @Create()
+  ConfigurationManager createConfigurationManager() {
+    return ConfigurationManager();
+  }
+
+  @Create()
+  ConfigurationValues createConfigurationValues() {
+    return ConfigurationValues({
+      "server": { 
+         "url": "http://localhost:8080"
+      }
+    });
+  }
+}
+```
+
+With this information the `@Values()` annotation can be used to annotated parameters:
+
+```Dart
+void setURL(@Value("server.url", defaultValue: "") String value) {...}
+```
+
+The mechanism is able to coerce low-level types into each other, supporting numbers, bools and strings.
 
 ### Environment
 
@@ -444,6 +498,9 @@ T get<T>({Type? type})
 ( the optional named parameter is used btw. for cases, where a generic parameter is not available) 
 
 Depending on the scope, it will either create a new instance or return a cached instance!
+
+If a base class is requested, it will return a concrete class, as long as there is only one registered implementing class.
+Otherwise an exception is thrown.
 
 ### Destruction
 
