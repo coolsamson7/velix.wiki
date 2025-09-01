@@ -262,6 +262,125 @@ The resulting code is quite readable ( in contrast to `reflectable` for example 
 
 Check the generates [API](http://ernstandreas.de/velix/reflectable_reflectable/TypeDescriptor-class.html) for more information in the available methods.
 
+## Dependency Injection
+
+Dependency is a pattern especially used in large scale applications, in order to increase flexibility, testability and last but mot least the quality and maintainability, by letting a container assemble the different parts of an application - instead or having to write hardwired dependencies - and also taking care of the lifecycle.
+In my mind a must for every non-trivial application, especially since the coding and runtime overhead is minimal.
+
+### Registration
+
+In contrast to frameworks that rely on manual registration, this approach relies completely on annotated classes.
+Let's look at the different possibilities:
+
+**Class**
+
+Every class annotated with `@Injectable` is eligible for injection.
+
+**Example**:
+
+```Dart
+@Injectable()
+class Bar {
+  const Bar();
+}
+```
+
+Possible arguments of the annotation are:
+- `String scope = "singleton"` defines the lifecycle off the instance. Supported scopes are "singleton", "request", "environment"
+- 'bool eager = true' if `false`, the instance will be created on demand, if `true` directly during the initialization of the containers.
+
+We will come back to the scopes later.
+
+The constructor can define parameters, as long as they are injectable as well.
+```Dart
+@Injectable()
+class Foo {
+  // instance data
+
+  final Bar bar;
+
+  const Foo({required this.bar});
+}
+```
+In this case, the container will construct the objects in the correct order, and call the constructors with the appropriate arguments.
+The container will of course detect cycles, in which case an exception is thrown.
+
+**Factory Methods**
+
+Every injectable class can define additional methods, that act as factories for additional instances, by annotating methods with `@Create()`.
+
+```Dart
+@Injectable()
+class Factory {
+  const Factory();
+
+  @Create()
+  Baz createBaz(Bar bar) {
+    return Baz();
+  }
+}
+```
+
+Th methods can contain any number of injectable arguments.
+The `@Create()` accept the same arguments as `@Injectable`
+
+### Lifecycle methods
+
+It is possible to annotate methods with specific annotations to mark them as callbacks which will be called during construction of the instance. The annotations relate to the lifecycle phases which are:
+- inject: methods called after constructor instantiation, that provide additional attributes for construction
+- init: called after the inject phase, assuming that the object is now completely initialized
+- running: called after all objects have been constructed
+- destroyed: called after the container has been destroyed
+
+The annotations are: `@Inject`, `@OnInit`, `@OnRunning`, `@OnDestroyed`.
+
+All methods can declare any number of injectable parameters.
+
+### Parameters
+
+As already mentioned, a couple of methods - including the constructor - can declare any number parameters that are injectable.
+These are:
+- injectable classes
+- the type `Environment`
+- annotated parameters that can be resolved.
+
+Currently the annotation `@Value(String key, {Object defaultValue? })` is possible to resolve configuration values. 
+Check the corresponding chapter.
+
+### Module
+
+Classes annotated with `@Module` determine which classes will be handled by a container.
+The logic is simple: All classes in this library ( or file ) and all sub-libraries will be managed.
+
+An optional parameter `{List<Type>? imports}` can reference other modules recursively.
+A module is a regular injectable class, so it can add additional factory methods as well.
+
+**Example**:
+
+```Dart
+@Module(imports: [ServiceModule, AuthenticationModule])
+class ApplicationModule {
+   // create some top-level classes
+
+  @Create()
+  ConfigurationManager createConfigurationManager() {
+    return ConfigurationManager();
+  }
+
+   ...
+}
+``
+
+### Environment
+
+The container is called environment and is constructed, given a module:
+
+```Dart
+var environment = Environment(forModule: ApplicationModule);
+```
+
+Base
+
 ## Mapping
 
 A general purpose mapping mechanism is implemented that follows a declarative model based approach based on the described meta-data.
