@@ -497,7 +497,10 @@ T get<T>({Type? type})
 
 ( the optional named parameter is used btw. for cases, where a generic parameter is not available) 
 
-Depending on the scope, it will either create a new instance or return a cached instance!
+Depending on the scope, it will either create a new instance or return a cached instance! Valid scopes are;
+- `"singleton"` object is created exactly once and cached
+- `"request"` object is recreated on ever `get` call.
+- `"environment"` object is recreated per environment,
 
 If a base class is requested, it will return a concrete class, as long as there is only one registered implementing class.
 Otherwise an exception is thrown.
