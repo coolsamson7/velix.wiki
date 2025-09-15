@@ -215,19 +215,33 @@ The generator is triggered with the command
 flutter pub run build_runner build --delete-conflicting-outputs
 ```
 
-and will require a `build.yaml`.
+and will require a `build.yaml` that configures two generators:
+- a generator that emots code and json meta-data per dart file
+- a combining generator that picks up the intermediate results and creates a registry function.
 
 ```yaml
 targets:
   $default:
     builders:
-      velix|type_builder:
+      velix|registry_builder:
         generate_for:
-          include:
-            - lib/main.dart
+          - lib/**/*.dart
+          - lib/*.dart
+          - "!lib/**/*.g.dart"
+
+      velix|registry_aggregator:
+        options:
+          function_name: "registerTypes"
+        generate_for:
+          - lib/main.dart
 ```
 
-Will for example scan all artifacts starting from the entry point `main.dart` and generate a `main.type_registry.g.dart`.
+Will for example scan all artifacts starting from the entry point `main.dart` and generate a `main.types.g.dart`.
+
+Possible arguments of the combining builder are:
+- `function_name` the resulting function name. The default is "registerTypes".
+- `partOf` a filename as part of a "part of <file>" declaration. IN that case, no imports will be emitted, since they are expected in the main file. This is required for the bootstrapping process of the `velix_di` library.
+- `prefix` prefix or directory of the sources. The default is "lib". Change, if you consider test or example sources.
 
 The resulting code is quite readable ( in contrast to `reflectable` for example )
 
